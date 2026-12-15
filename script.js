@@ -11,7 +11,14 @@ const API_CONFIG = {
     username: "coalition",
     password: "skills-test",
   },
+  // The saved copy is already on screen, so don't wait long for fresh data
+  refreshTimeoutMs: 8000,
 };
+
+// Saved copy of the API's patient data (patients-data.js), shown at once
+const SAVED_PATIENTS_DATA = Array.isArray(window.SAVED_PATIENTS_DATA)
+  ? window.SAVED_PATIENTS_DATA
+  : [];
 
 // DOM Content Loaded
 document.addEventListener("DOMContentLoaded", function () {
@@ -23,33 +30,79 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Initialize Dashboard
 async function initializeDashboard() {
+  initializeNavigation();
+  initializeTimeSelector();
+
+  const savedPatients = keepPatientsUpToMikeNolan(SAVED_PATIENTS_DATA);
+  if (savedPatients.length) {
+    // Show the saved copy at once, then swap in the API's data if it answers
+    showPatients(savedPatients);
+    refreshPatientsFromApi();
+    return;
+  }
+
+  // No saved copy: wait for the API
   try {
-    // Show loading state
     showLoadingState();
-
-    // Fetch patients data from API
-    await fetchPatientsData();
-
-    // Populate patients list
-    populatePatientsList();
-
-    // Set default patient (Jessica Taylor or first patient)
-    setDefaultPatient();
-
-    // Initialize other components
-    initializeNavigation();
-    initializeTimeSelector();
-
-    // Hide loading state
-    hideLoadingState();
+    showPatients(await fetchPatientsData());
   } catch (error) {
     console.error("Error initializing dashboard:", error);
     showErrorState();
   }
 }
 
-// Fetch Patients Data from API
-async function fetchPatientsData() {
+// Show a patient list, keeping the selected patient when the list is swapped
+function showPatients(patients) {
+  const selectedName = currentPatient && currentPatient.name;
+  patientsData = patients;
+  populatePatientsList();
+
+  const selectedIndex = patientsData.findIndex((p) => p.name === selectedName);
+  if (selectedIndex !== -1) {
+    selectPatient(selectedIndex);
+  } else {
+    // Default patient (Jessica Taylor or first patient)
+    setDefaultPatient();
+  }
+
+  hideLoadingState();
+}
+
+// Try the API in the background; the saved copy stays unless it answers in time
+async function refreshPatientsFromApi() {
+  const shownPatients = patientsData;
+  try {
+    const apiPatients = await fetchPatientsData({
+      timeoutMs: API_CONFIG.refreshTimeoutMs,
+    });
+    if (JSON.stringify(apiPatients) !== JSON.stringify(shownPatients)) {
+      showPatients(apiPatients);
+    }
+  } catch (error) {
+    console.warn("Patient API unavailable, showing the saved copy:", error);
+    // If the API's data broke while being shown, put the saved copy back
+    if (patientsData !== shownPatients) showPatients(shownPatients);
+  }
+}
+
+// Keep patients up to Mike Nolan (all of them if he's not in the list)
+function keepPatientsUpToMikeNolan(allPatientsData) {
+  if (!Array.isArray(allPatientsData)) return [];
+  const mikeNolanIndex = allPatientsData.findIndex(
+    (patient) => patient && patient.name === "Mike Nolan"
+  );
+  return mikeNolanIndex !== -1
+    ? allPatientsData.slice(0, mikeNolanIndex + 1)
+    : allPatientsData;
+}
+
+// Fetch Patients Data from API, giving up after timeoutMs when it's set
+async function fetchPatientsData({ timeoutMs } = {}) {
+  const controller = new AbortController();
+  const timer = timeoutMs
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
+
   try {
     const response = await fetch(API_CONFIG.baseUrl, {
       method: "GET",
@@ -59,31 +112,23 @@ async function fetchPatientsData() {
           btoa(API_CONFIG.auth.username + ":" + API_CONFIG.auth.password),
         "Content-Type": "application/json",
       },
+      signal: controller.signal,
     });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const allPatientsData = await response.json();
-
-    // Filter patients to keep only up to Mike Nolan
-    const mikeNolanIndex = allPatientsData.findIndex(
-      (patient) => patient.name === "Mike Nolan"
-    );
-    if (mikeNolanIndex !== -1) {
-      patientsData = allPatientsData.slice(0, mikeNolanIndex + 1);
-    } else {
-      patientsData = allPatientsData; // Fallback if Mike Nolan not found
+    const patients = keepPatientsUpToMikeNolan(await response.json());
+    if (
+      !patients.length ||
+      !patients.every((p) => p && typeof p.name === "string")
+    ) {
+      throw new Error("The API returned no usable patient data");
     }
-
-    console.log(
-      "Patients data fetched successfully (filtered to Mike Nolan):",
-      patientsData
-    );
-  } catch (error) {
-    console.error("Error fetching patients data:", error);
-    throw error;
+    return patients;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

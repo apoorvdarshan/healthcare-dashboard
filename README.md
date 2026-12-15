@@ -11,7 +11,7 @@ Visit https://healthcare-dashboard.apoorvdarshan.com for live preview.
 - **Interactive Charts** - Blood pressure visualization with Chart.js
 - **Vital Signs Monitoring** - Live display of patient vitals
 - **Responsive Design** - Works on desktop and mobile
-- **API Integration** - Connected to Coalition Technologies test API
+- **API Integration** - Connected to Coalition Technologies test API, with a saved copy of its data so the dashboard still works when the API is slow or down
 
 ## 🛠️ Technologies
 
@@ -24,7 +24,7 @@ Visit https://healthcare-dashboard.apoorvdarshan.com for live preview.
 ## 🚀 Getting Started
 
 1. Open `index.html` in your web browser
-2. Dashboard loads patient data automatically from API
+2. Dashboard shows the saved patient data (`patients-data.js`) at once, then swaps in the API's data if the API answers within 8 seconds
 3. Click on different patients to see their information
 
 **API Endpoint**: `https://fedskillstest.coalitiontechnologies.workers.dev`
