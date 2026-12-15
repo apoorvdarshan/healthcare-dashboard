@@ -116,22 +116,44 @@ function getLocalPatientImagePath(patientName) {
   return `assets/patients/${filename}.png`;
 }
 
+// Initials stand-in for a patient without a photo (no network needed)
+function getInitialsAvatar(patientName) {
+  const initials = patientName
+    .split(/\s+/)
+    .map((part) => part.charAt(0).toUpperCase())
+    .filter((letter) => /\p{L}/u.test(letter))
+    .slice(0, 2)
+    .join("");
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+    '<rect width="96" height="96" fill="#d8fcf7"/>' +
+    '<text x="48" y="48" dy=".35em" text-anchor="middle" ' +
+    'font-family="Manrope, Arial, sans-serif" font-size="36" font-weight="700" fill="#072635">' +
+    initials +
+    "</text></svg>";
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+// Show the local photo, else the API photo, else the initials stand-in
+function setPatientImage(img, patient) {
+  const sources = [getLocalPatientImagePath(patient.name)];
+  if (patient.profile_picture) sources.push(patient.profile_picture);
+  sources.push(getInitialsAvatar(patient.name));
+  let next = 0;
+  img.onerror = function () {
+    if (next < sources.length) this.src = sources[next++];
+  };
+  img.src = sources[next++];
+}
+
 // Create Patient Item HTML
 function createPatientItem(patient, index) {
   const patientItem = document.createElement("div");
   patientItem.className = "patient-item";
   patientItem.dataset.patientIndex = index;
 
-  // Get local patient image path
-  const localImagePath = getLocalPatientImagePath(patient.name);
-
   patientItem.innerHTML = `
-        <img src="${localImagePath}" 
-             alt="${patient.name}" 
-             class="patient-avatar"
-             onerror="this.src='${
-               patient.profile_picture || "assets/patient-placeholder.jpg"
-             }'">
+        <img alt="${patient.name}" class="patient-avatar">
         <div class="patient-info">
             <span class="patient-name">${patient.name}</span>
             <span class="patient-details">${patient.gender}, ${
@@ -140,6 +162,7 @@ function createPatientItem(patient, index) {
         </div>
                  <img src="assets/hori-fill.svg" alt="More" class="patient-more">
     `;
+  setPatientImage(patientItem.querySelector(".patient-avatar"), patient);
 
   return patientItem;
 }
@@ -208,15 +231,8 @@ function updatePatientDetails(patient) {
   // Update profile image
   const profileImg = document.querySelector(".patient-profile-img");
   if (profileImg) {
-    const localImagePath = getLocalPatientImagePath(patient.name);
-    profileImg.src = localImagePath;
     profileImg.alt = patient.name;
-
-    // Fallback to API image if local image fails
-    profileImg.onerror = function () {
-      this.src = patient.profile_picture || "assets/patient-placeholder.jpg";
-      this.onerror = null; // Prevent infinite loop
-    };
+    setPatientImage(profileImg, patient);
   }
 
   // Update patient name

@@ -1028,7 +1028,8 @@ body {
   }
 
   .main-container {
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) so a wide table can't push the column past the screen */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "sidebar"
       "diagnosis"
@@ -1040,7 +1041,9 @@ body {
   .patients-sidebar,
   .diagnosis-history,
   .diagnostic-list,
-  .patient-details-sidebar {
+  .patient-details-sidebar,
+  .patient-profile,
+  .lab-results {
     max-width: 100%;
     min-height: auto;
   }
@@ -1051,11 +1054,21 @@ body {
     max-width: 100%;
   }
 
+  /* The legend stacks under the chart here, so let the card grow */
+  .chart-container {
+    height: auto;
+  }
+
   .vital-signs {
     grid-template-columns: 1fr;
   }
 
+  /* Logo and user on the first row, the nav on its own row below */
   .nav {
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1rem;
   }
 
@@ -1065,12 +1078,44 @@ body {
   }
 
   .header {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    border-radius: 24px;
     padding: 0.75rem 1rem;
     max-width: 100%;
   }
 
   .dashboard-footer {
     margin-top: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-icon {
+    height: 32px;
+  }
+
+  /* Only the avatar and icons fit beside the logo on a phone */
+  .user-info {
+    display: none;
+  }
+
+  .nav {
+    gap: 0.25rem;
+  }
+
+  .nav-item {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .diagnostic-list {
+    padding: 1rem;
+  }
+
+  .diagnostic-table th,
+  .diagnostic-table td {
+    padding: 0.75rem 0.5rem;
   }
 }
 
