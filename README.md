@@ -1,34 +1,42 @@
 # Healthcare Dashboard
 
-[Open the live demo](https://healthcare-dashboard.apoorvdarshan.com) to explore sample patient records. Select a patient to see their blood pressure history, latest vital signs, diagnoses, and lab results together.
+A modern healthcare dashboard built as a frontend development skill assessment for **Coalition Technologies**. Features dynamic patient management, data visualization, and API integration.
+Visit https://healthcare-dashboard.apoorvdarshan.com for live preview.
 
-Built as a frontend development assessment for **Coalition Technologies**. The dashboard uses test data. Lab download buttons display a demo alert; they don't retrieve files.
+![Healthcare Dashboard Screenshot](assets/screenshot.png)
 
-![Patient list alongside a blood pressure chart, vital signs, and the selected patient's profile](assets/screenshot.png)
+## ✨ Features
 
-## Try it locally
+- **Dynamic Patient Management** - Switch between patients with real-time updates
+- **Interactive Charts** - Blood pressure visualization with Chart.js
+- **Vital Signs Monitoring** - Live display of patient vitals
+- **Responsive Design** - Works on desktop and mobile
+- **API Integration** - Connected to Coalition Technologies test API, with a saved copy of its data so the dashboard still works when the API is slow or down
 
-Clone the repository and open `index.html` in your browser. No package installation or build step is required.
+## 🛠️ Technologies
 
-```sh
-git clone https://github.com/apoorvdarshan/healthcare-dashboard.git
-cd healthcare-dashboard
-```
+- HTML5, CSS3, JavaScript (ES6+)
+- Chart.js for data visualization
+- CSS Grid & Flexbox
+- RESTful API with Basic Auth
+- Google Fonts (Manrope)
 
-1. Choose a different name under **Patients**. The profile, diagnosis history, vital signs, and lab results update together.
-2. Under **Blood Pressure**, switch from **Last 6 months** to **Last 3 months** to compare the systolic and diastolic trends over a shorter period.
-3. Narrow the window to see the three-column layout stack into a single column.
+## 🚀 Getting Started
 
-The page loads Chart.js from jsDelivr and Manrope from Google Fonts. Keep an internet connection for the chart and font, even when viewing saved records.
+1. Open `index.html` in your web browser
+2. Dashboard shows the saved patient data (`patients-data.js`) at once, then swaps in the API's data if the API answers within 8 seconds
+3. Click on different patients to see their information
 
-## How the dashboard loads records
+**API Endpoint**: `https://fedskillstest.coalitiontechnologies.workers.dev`
 
-[The dashboard script](script.js) shows a [saved copy of the test data](patients-data.js) first, then requests fresh records from the [Coalition Technologies test API](https://fedskillstest.coalitiontechnologies.workers.dev) using HTTP Basic authentication.
+## 🎯 Skills Demonstrated
 
-| On page load | What you see |
-| --- | --- |
-| The API returns changed records within 8 seconds | The dashboard updates and keeps your selection if the same name is present. |
-| The refresh times out, fails, or returns unusable data | The saved records stay on screen. |
-| No saved records are available | A loading screen appears while the dashboard waits for the API, followed by the records or an error. |
+- Modern frontend development (HTML5, CSS3, JavaScript)
+- API integration with authentication
+- Data visualization and interactive charts
+- Responsive design and UI/UX
+- Clean, maintainable code structure
 
-The interface uses HTML, CSS Grid and Flexbox, and vanilla JavaScript. The browser handles authentication directly, so keep this setup limited to test data and demo credentials.
+---
+
+_This project demonstrates frontend development capabilities including modern web technologies, API integration, data visualization, and professional UI design._
